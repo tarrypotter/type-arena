@@ -1,5 +1,5 @@
 /* TYPE ARENA — three typing games and their records */
-const VERSION = 'typearena-v1.0.1';
+const VERSION = 'typearena-v1.0.2';
 const SHELL = ['./', './index.html', './manifest.json',
   './games/typerace.html', './games/typetaxi.html', './games/typedefense.html',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
