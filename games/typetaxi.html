@@ -273,6 +273,7 @@ function makeMission(idx){
   const count=2+(idx>=3?1:0);
   const sentences=[];
   for(let k=0;k<count;k++)sentences.push((()=>{const a=packPool(pack,level);return a[Math.floor(Math.random()*a.length)];})());
+  while(sentences.reduce((a,s)=>a+s.length,0)<26){const a=packPool(pack,level);sentences.push(a[Math.floor(Math.random()*a.length)]);}
   const total=sentences.reduce((a,s)=>a+s.length,0);
   const express=idx>0&&idx%4===3;
   const L=LEVELS[level];
@@ -292,7 +293,7 @@ function start(){
   pausedMs=0;pausedAt=0;shake=0;floaters=[];
   state={
     score:0,combo:0,peak:0,fever:0,feverUntil:0,
-    missions:0,correct:0,typos:0,violations:0,keys:0,keyMax:0,maxOffset:0,tips:0,happy:0,vp:0,
+    missions:0,correct:0,typos:0,violations:0,keys:0,keyMax:0,maxOffset:0,tips:0,happy:0,vp:0,redT:0,
     started:performance.now(),active:true,paused:false,
     mission:makeMission(0)
   };
@@ -369,7 +370,7 @@ function checkSignals(){
   const p=m.typed/Math.max(1,m.total);
   const now=performance.now();
   for(const sg of m.signals){
-    if(sg.state==='green'&&!sg.done&&p>=sg.at-0.14&&p<sg.at){
+    if(sg.state==='green'&&!sg.done&&p>=sg.at-Math.max(.14,4.2/m.total)&&p<sg.at){
       sg.state='red';sg.redUntil=now+LEVELS[level].redMs;sg.done=true;
       Arena.sound('red');
     }
@@ -459,6 +460,7 @@ function step(now){
   lastT=now;
   {
     const m=s.mission,sp={easy:1.6,normal:2.3,hard:3.1}[level];
+    if(m.signals.some(q=>q.state==='red'))s.redT+=dt;
     if(m.warm>0)m.warm-=dt;
     else if(!m.signals.some(q=>q.state==='red'))m.mood=Math.max(0,m.mood-dt*100*sp/Math.max(40,m.keysAll)*.62);
     s.vp+=(m.typed/Math.max(1,m.total)-s.vp)*Math.min(1,dt*5);
@@ -523,7 +525,7 @@ function draw(t){
   const destY=ch*0.12;
   g.fillStyle='#0f1420';g.fillRect(roadX,destY-14,roadW,28);
   g.fillStyle='#fac26b';g.font='700 12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillText((m?m.dest:'목적지')+(m?'  '+Math.max(0,Math.round(m.meter*(1-p)))+'m':''),cw/2,destY);
+  g.fillText((m?m.dest:'목적지'),cw/2,destY);
   const red=m&&m.signals.some(sg=>sg.state==='red');
   const ty0=ch*0.72, span=ch*3.2;
   // 횡단보도와 신호등
@@ -619,7 +621,7 @@ function finish(){
   $('rMissions').textContent=String(s.missions);
   $('rAcc').textContent=acc+'%';
   saveBest(s.score);
-  $('resultXp').innerHTML=Arena.finish({mode:'taxi',keys:s.keys,sec,acc,xp:full?({S:80,A:60,B:40,C:25}[grade]):0,ev:{rides:s.missions,safe:full&&s.violations===0?1:0}}).html;
+  $('resultXp').innerHTML=Arena.finish({mode:'taxi',keys:s.keys,sec:Math.max(1,sec-s.redT),acc,xp:full?({S:80,A:60,B:40,C:25}[grade]):0,ev:{rides:s.missions,safe:full&&s.violations===0?1:0}}).html;
   $('bestLine').textContent='최고 점수 · '+bestText();
   $('resultOverlay').hidden=false;
   view();

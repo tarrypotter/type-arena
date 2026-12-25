@@ -384,7 +384,7 @@ function view(){
   $('timer').textContent=sec.toFixed(1)+'초';
   $('wpm').textContent=s.go?rank()+'등':'-';
   $('cpm').textContent=String(sec>1?Math.round(s.keys/sec*60):0);
-  $('acc').textContent=Math.round(100*s.correct/Math.max(1,s.correct+s.typos))+'%';
+  $('acc').textContent=(s.correct+s.typos?Math.round(100*s.correct/(s.correct+s.typos)):100)+'%';
   $('combo').textContent=String(s.combo);
   $('prog').style.width=(100*clamp(s.dist/DIST,0,1))+'%';
   $('ghost').style.left=(100*clamp(Math.max.apply(null,s.riv)/DIST,0,1))+'%';
