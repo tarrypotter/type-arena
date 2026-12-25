@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>TYPE ARENA · 레이스·택시·디펜스</title>
-<meta name="description" content="TYPE RACER, TYPE TAXI, TYPE DEFENSE 세 가지 타이핑 게임. 모드 → 문장팩 → 난이도를 골라 바로 시작하는 모바일 우선 타이핑 아레나.">
+<meta name="description" content="레이스, 택시, 디펜스 세 가지 타자 게임.">
 <meta name="theme-color" content="#07130f" id="metaTheme">
 <meta name="color-scheme" content="dark light">
 <meta name="format-detection" content="telephone=no">
@@ -43,7 +43,21 @@ header{padding:calc(var(--sat) + 12px) 2px 4px}
 .steps .line{flex:1;height:1px;background:var(--line)}
 .steps .back{margin-left:auto;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink-2);font-family:inherit;font-size:11.5px;font-weight:750;cursor:pointer}
 h1.title{font-size:24px;letter-spacing:-.03em;margin:10px 0 2px;font-weight:900}
-p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+h1.title{margin-bottom:12px}
+.me{margin:12px 0 18px}
+.me .lv-card{display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#143527,#0e1c17);border:1px solid var(--line-2)}
+.me .ring{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.me .ring b{width:43px;height:43px;border-radius:50%;background:#0d1f18;display:grid;place-items:center;font-size:17px;font-weight:900}
+.me .info{flex:1;min-width:0}.me .info b{display:block;font-size:16px;font-weight:850}
+.me .info span{display:block;margin-top:3px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.me .again{width:100%;min-height:52px;margin-top:9px;border:0;border-radius:14px;background:linear-gradient(150deg,#7dffc9,#25c78b);color:#04140d;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.me .again small{font-size:12px;font-weight:750;opacity:.75;margin-left:7px}
+.me .ms{margin-top:9px;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:4px 14px}
+.me .m{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.me .m:last-child{border:0}.me .m em{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.me .m i{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.me .m i::after{content:"";display:block;height:100%;width:var(--w);background:var(--accent);border-radius:4px}
+.me .m.done{color:var(--muted)}.me .m.done em{color:var(--accent);font-weight:850}
+@media(min-width:760px){body{max-width:760px;margin:0 auto}.me{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.me .again{margin-top:10px}.me .ms{margin-top:0}}
 .step{display:none}
 .step.on{display:block}
 .mode-card{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:15px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;margin-bottom:9px;cursor:pointer;min-height:74px}
@@ -93,20 +107,20 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
   </div>
 </header>
 <main>
-  <h1 class="title" id="stepTitle">어떤 게임으로 놀까요?</h1>
-  <p class="sub" id="stepSub">모드를 고르면 문장팩 → 난이도 순서로 이어집니다.</p>
+  <section class="me" id="me"></section>
+  <h1 class="title" id="stepTitle">게임 고르기</h1>
 
   <section class="step on" data-step="1">
     <button class="mode-card" type="button" data-mode="typerace">
-      <i>🏎️</i><span class="mt"><b>TYPE RACER · 레이스</b><small>문장을 정확히 입력해 결승선까지. 콤보·부스터</small></span>
+      <i>🏎️</i><span class="mt"><b>레이스</b><small>차 세 대와 내 최고 기록을 따라잡기</small></span>
       <span class="best" data-best="typerace">기록 없음</span>
     </button>
     <button class="mode-card" type="button" data-mode="typetaxi">
-      <i>🚕</i><span class="mt"><b>TYPE TAXI · 택시</b><small>손님을 태우고 목적지까지. 신호·급행 미션</small></span>
+      <i>🚕</i><span class="mt"><b>택시</b><small>빨간불에는 멈추고, 빨리 도착해 팁 받기</small></span>
       <span class="best" data-best="typetaxi">기록 없음</span>
     </button>
     <button class="mode-card" type="button" data-mode="typedefense">
-      <i>☄️</i><span class="mt"><b>TYPE DEFENSE · 디펜스</b><small>떨어지는 단어를 입력해 방어. 웨이브·보스</small></span>
+      <i>☄️</i><span class="mt"><b>디펜스</b><small>떨어지는 단어를 막고 강화 고르기</small></span>
       <span class="best" data-best="typedefense">기록 없음</span>
     </button>
   </section>
@@ -117,7 +131,7 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
 
   <section class="step" data-step="3">
     <div class="lv-row" id="levelRow"></div>
-    <button class="start" type="button" id="startBtn">▶ 시작</button>
+    <button class="start" type="button" id="startBtn">시작</button>
   </section>
   <p class="summary" id="summary"></p>
 </main>
@@ -125,6 +139,7 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
 <div class="sheet" id="sheet" aria-hidden="true"><div class="scrim" data-close></div><div class="panel" id="panel"></div></div>
 
 <script src="./packs.js"></script>
+<script src="./games/arena.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -139,6 +154,7 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
   const LEVEL_META=window.TA_LEVEL_META||[];
   const PACKS=window.TA_PACKS||{};
   const LEVEL_NAME={easy:'쉬움',normal:'보통',hard:'어려움'};
+  Arena.weakPack();
   const $=s=>document.querySelector(s);
   const fromHub=/[?&]from=tw-hub/.test(location.search);
   const read=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
@@ -197,14 +213,14 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
     });
     const body=MODES.map(m=>{
       const rows=(groups[m.id]||[]).sort((a,b)=>String(a.p.level).localeCompare(String(b.p.level)));
-      if(!rows.length) return '<div class="rec-group"><h3>'+m.label+' · '+m.title+'</h3><div class="rec"><span>아직 기록이 없습니다</span><b>—</b></div></div>';
-      return '<div class="rec-group"><h3>'+m.label+' · '+m.title+'</h3>'+rows.map(r=>{
+      if(!rows.length) return '<div class="rec-group"><h3>'+m.label+'</h3><div class="rec"><span>아직 기록이 없습니다</span><b>—</b></div></div>';
+      return '<div class="rec-group"><h3>'+m.label+'</h3>'+rows.map(r=>{
         const lv=LEVEL_NAME[r.p.level]||r.p.level;
         const pk=(PACK_META.find(x=>x.id===r.p.pack)||{}).name||r.p.pack||'';
         return '<div class="rec"><span>'+lv+(pk?' · '+pk:'')+'</span><b>'+fmtVal(m,r.v)+'</b></div>';
       }).join('')+'</div>';
     }).join('');
-    return '<h2>최고 기록</h2><p>세 모드의 기록을 한 파일(typearena.v1)에 모읍니다. 문장팩·난이도별로 따로 남습니다.</p>'+body+
+    return '<h2>최고 기록</h2>'+body+
       '<button class="close" data-close>닫기</button>';
   }
 
@@ -226,10 +242,8 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
     $('#backBtn').hidden=step===1;
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===sel.mode));
     const m=byId[sel.mode];
-    $('#stepTitle').textContent=step===1?'어떤 게임으로 놀까요?':step===2?'문장팩을 골라 주세요':'난이도를 고르고 시작하세요';
-    $('#stepSub').textContent=step===1?'모드를 고르면 문장팩 → 난이도 순서로 이어집니다.'
-      :step===2?(m?m.label+'에서 쓸 문장을 고릅니다. 팩마다 난이도별 문장이 따로 있어요.':'')
-      :'같은 팩이라도 난이도에 따라 문장 길이와 속도가 달라집니다.';
+    $('#stepTitle').textContent=step===1?'게임 고르기':step===2?(m?m.label+' · ':'')+'문장팩':'난이도';
+    $('#me').hidden=step!==1;if(step===1)paintMe();
     /* 팩 목록 */
     $('#packList').innerHTML=PACK_META.map(p=>'<button class="chip'+(p.id===sel.pack?' on':'')+'" type="button" data-pack="'+p.id+'">'+
       '<span class="tt"><b>'+p.name+'</b><small>'+p.desc+'</small></span><span class="cnt">'+PACK_COUNT(p)+'문장</span></button>').join('');
@@ -243,6 +257,17 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
     const pk=(PACK_META.find(x=>x.id===sel.pack)||{}).name||sel.pack;
     $('#summary').textContent='선택 · '+(m?m.label:'')+' / '+pk+' / '+(LEVEL_NAME[sel.level]||sel.level);
     write(SEL,JSON.stringify(sel));
+  }
+  /* 레벨, 이어서 하기, 오늘 미션 */
+  function paintMe(){
+    const a=Arena.me(),l=Arena.level(a.xp),d=a.daily,m=byId[sel.mode];
+    const pk=(PACK_META.find(x=>x.id===sel.pack)||{}).name||'';
+    const avg=a.sec>30?Math.round(a.keys/a.sec*60):0;
+    const line=a.plays?[a.streak>1?a.streak+'일 연속':'',avg?'평균 '+avg+'타/분':'',a.bestTpm?'최고 '+a.bestTpm+'타/분':''].filter(Boolean).join(' · ')||a.plays+'판':'한 판 하면 레벨이 올라가요';
+    $('#me').innerHTML='<div><div class="lv-card"><div class="ring" style="--p:'+Math.round(l.p*100)+'"><b>'+l.l+'</b></div><div class="info"><b>'+Arena.title(l.l)+'</b><span>'+line+'</span></div></div>'+
+      '<button class="again" type="button" data-act="again">'+(a.plays?'이어서 하기':'바로 시작')+'<small>'+(m?m.label:'')+' · '+pk+' · '+LEVEL_NAME[sel.level]+'</small></button></div>'+
+      '<div class="ms">'+d.ids.map(id=>{const q=Arena.MISSIONS.find(x=>x.id===id),c=Math.min(q.goal,Math.round(d.cur[id]||0)),ok=!!d.done[id];
+        return '<div class="m'+(ok?' done':'')+'"><span>'+q.name+'</span><em>'+(ok?'끝':c.toLocaleString('ko-KR')+' / '+q.goal.toLocaleString('ko-KR'))+'</em><i style="--w:'+Math.round((ok?1:c/q.goal)*100)+'%"></i></div>';}).join('')+'</div>';
   }
   function goStep(n){ step=Math.max(1,Math.min(3,n)); paint(); window.scrollTo({top:0}); }
 
@@ -262,7 +287,7 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
     const lv=e.target.closest('[data-level]');
     if(lv){ sel.level=lv.dataset.level; paint(); return; }
     if(e.target.closest('#backBtn')){ goStep(step-1); return; }
-    if(e.target.closest('#startBtn')){ startGame(); return; }
+    if(e.target.closest('#startBtn')||e.target.closest('[data-act="again"]')){ startGame(); return; }
     if(e.target.closest('[data-close]')){ $('#sheet').classList.remove('open'); return; }
     if(e.target.closest('[data-act="records"]')){ save(); $('#panel').innerHTML='<div class="grab"></div>'+recordsHTML(); $('#sheet').classList.add('open'); return; }
   });
@@ -270,6 +295,7 @@ p.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
   state=load(); restore(); save();
   if(read(THEME)==='light'){ document.documentElement.dataset.theme='light'; }
   paint();
+  window.addEventListener('pageshow',e=>{if(e.persisted){state=load();save();paint();}});
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>

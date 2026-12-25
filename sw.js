@@ -1,6 +1,6 @@
 /* TYPE ARENA — three typing games, shared packs and their records */
-const VERSION = 'typearena-v1.1.0';
-const SHELL = ['./', './index.html', './packs.js', './manifest.json',
+const VERSION = 'typearena-v2.0.0';
+const SHELL = ['./', './index.html', './packs.js', './games/arena.js?v=1', './manifest.json',
   './games/typerace.html', './games/typetaxi.html', './games/typedefense.html',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 

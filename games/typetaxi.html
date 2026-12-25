@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f16">
-<title>TYPE TAXI · APPVERSE LAB</title>
+<title>택시 · TYPE ARENA</title>
 <style>
 :root{color-scheme:dark;--bg:#0d0f16;--panel:#171b26;--line:#2a3140;--ink:#f3f6ff;--muted:#98a2b8;--amber:#fac26b;--lime:#9dfbc0;--hot:#ff7d9c;--avh:100dvh}
 *{box-sizing:border-box}
@@ -72,6 +72,8 @@ input.txt:disabled{opacity:.55}
 .chips button[aria-pressed="true"]{background:#fac26b;border-color:#fac26b;color:#221a08}
 .start{width:100%;min-height:46px;margin-top:4px;border-radius:12px;background:linear-gradient(110deg,#ffd88f,#ffa95c);color:#241605;font-size:15px;font-weight:900}
 .best{margin-top:9px;font-size:11px;color:#8b97ae;text-align:center}
+.tomenu{width:100%;min-height:42px;margin-top:7px;border-radius:12px;border:1px solid #2a3140;color:#93a0b8;font-size:13px;font-weight:800}
+.prompt .after{color:#69748d;margin-left:.9em;font-weight:600}
 .result-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px}
 .result-row div{background:#1a2030;border:1px solid #333d55;border-radius:10px;padding:7px 4px;text-align:center}
 .result-row b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
@@ -154,9 +156,8 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
 
 <div class="overlay" id="startOverlay">
   <div class="card">
-    <div class="eyebrow">APPVERSE · BUILT-IN LAB</div>
-    <h1>🚕 TYPE TAXI</h1>
-    <p>손님을 태우고 목적지까지. 신호가 빨간불이면 잠깐 멈추고, 미션을 연속으로 성공해 피버를 켜세요.</p>
+    <h1>택시</h1>
+    <p>문장을 치면 택시가 달려요. 빨간불에는 손을 멈추고, 손님 기분이 좋을 때 도착하면 팁을 받습니다.</p>
     <div class="group"><span>문장팩</span>
       <div class="chips" role="group" aria-label="문장팩">
         <button type="button" data-pack="daily" aria-pressed="true">일상</button>
@@ -173,14 +174,13 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
         <button type="button" data-level="hard" aria-pressed="false">어려움</button>
       </div>
     </div>
-    <button class="start" id="startBtn" type="button">▶ 운행 시작</button>
+    <button class="start" id="startBtn" type="button">운행 시작</button>
     <div class="best" id="bestLine">최고 점수 없음</div>
   </div>
 </div>
 
 <div class="overlay" id="resultOverlay" hidden>
   <div class="card">
-    <div class="eyebrow">DRIVE REPORT</div>
     <h1 id="resultTitle">오늘의 운행 종료</h1>
     <p id="resultSub"></p>
     <div class="result-row">
@@ -188,10 +188,13 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
       <div><b id="rMissions">0</b><span>완료 미션</span></div>
       <div><b id="rAcc">100%</b><span>정확도</span></div>
     </div>
-    <button class="start" id="retryBtn" type="button">↻ 다시 운행</button>
+    <div id="resultXp"></div>
+    <button class="start" id="retryBtn" type="button">다시 운행하기</button>
+    <button class="tomenu" id="toMenu" type="button">다른 게임</button>
   </div>
 </div>
 
+<script src="arena.js?v=1"></script>
 <script>
 (()=>{
 'use strict';
@@ -199,9 +202,9 @@ const APP='typetaxi';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LEVELS={
-  easy:{name:'초급',signals:2,redMs:2300,expressSec:38,base:2},
-  normal:{name:'중급',signals:2,redMs:2900,expressSec:32,base:2},
-  hard:{name:'하드',signals:3,redMs:3400,expressSec:26,base:2}
+  easy:{name:'쉬움',signals:2,redMs:2300,expressSec:38,base:2},
+  normal:{name:'보통',signals:2,redMs:2900,expressSec:32,base:2},
+  hard:{name:'어려움',signals:3,redMs:3400,expressSec:26,base:2}
 };
 const PACKS={
   ride:[
@@ -241,7 +244,7 @@ const PLACES=['중앙역','시청 광장','해변 산책로','공항 터미널',
 const SHIFT=8;
 
 let pack='daily', level='easy';
-let state=null, raf=0, lastT=0, pausedAt=0, pausedMs=0, composing=false;
+let state=null, raf=0, lastT=0, pausedAt=0, pausedMs=0, input=null;
 let shake=0, floaters=[];
 
 /* ── 캔버스 ── */
@@ -279,29 +282,27 @@ function makeMission(idx){
     passenger:p,dest,sentences,total,typed:0,idx:0,offset:0,
     express,limit:express?L.expressSec:0,deadline:0,
     signals:sigAt.map(f=>({at:f,state:'green',redUntil:0,done:false})),
-    meter:Math.round(420+idx*90+Math.random()*160)
+    meter:Math.round(420+idx*90+Math.random()*160),
+    keysAll:sentences.reduce((a,t)=>a+Arena.keys(t).length,0),mood:100,warm:3
   };
 }
 
 function start(){
-  composing=false;
   cancelAnimationFrame(raf);
   pausedMs=0;pausedAt=0;shake=0;floaters=[];
   state={
     score:0,combo:0,peak:0,fever:0,feverUntil:0,
-    missions:0,correct:0,typos:0,violations:0,
+    missions:0,correct:0,typos:0,violations:0,keys:0,keyMax:0,maxOffset:0,tips:0,happy:0,vp:0,
     started:performance.now(),active:true,paused:false,
     mission:makeMission(0)
   };
-  state.mission.sentences=state.mission.sentences;
   $('startOverlay').hidden=true;
   $('resultOverlay').hidden=true;
   $('typed').disabled=false;
-  $('typed').value='';
-  $('typed').classList.remove('bad');
+  input.reset();
   setPrompt();
-  flash('출발! 첫 손님을 태우세요');
-  $('hint').textContent=LEVELS[level].name+' · 신호 '+LEVELS[level].signals+'회';
+  flash('첫 손님이 탔어요');Arena.sound('horn');
+  $('hint').textContent='빨리 도착할수록 팁이 많아요';
   lastT=performance.now();
   raf=requestAnimationFrame(step);
   focusInput();
@@ -315,19 +316,18 @@ function curSentence(){
   return m.sentences[m.idx%m.sentences.length];
 }
 function setPrompt(){
-  const t=curSentence();
-  const el=$('prompt');
-  el.classList.remove('idle');
-  el.innerHTML='<span class="done"></span><span class="next">'+esc(t[0]||'')+'</span><span class="rest">'+esc(t.slice(1))+'</span>';
-  $('typed').value='';
-  state.mission.offset=0;
+  input.clear();
+  state.mission.offset=0;state.maxOffset=0;state.keyMax=0;
+  renderPrompt();
 }
 function renderPrompt(){
-  const m=state.mission,t=curSentence(),n=m.offset;
-  try{window.__TA_TARGET=t;}catch(e){}
-  $('prompt').innerHTML='<span class="done">'+esc(t.slice(0,n))+'</span>'
+  const m=state.mission,t=curSentence(),n=m.offset,el=$('prompt');
+  el.classList.remove('idle');
+  const nx=m.sentences[m.idx+1]||'';
+  el.innerHTML='<span class="done">'+esc(t.slice(0,n))+'</span>'
     +(n<t.length?'<span class="next">'+esc(t[n])+'</span>':'')
-    +'<span class="rest">'+esc(t.slice(n+1))+'</span>';
+    +'<span class="rest">'+esc(t.slice(n+1))+'</span><span class="after">'+esc(nx)+'</span>';
+  if(!n)el.scrollTop=0;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
@@ -335,7 +335,7 @@ function view(){
   if(!state)return;
   const s=state,m=s.mission;
   const elapsed=Math.max(0,((s.paused?pausedAt:performance.now())-s.started-pausedMs)/1000);
-  $('timer').textContent=elapsed.toFixed(1)+'s';
+  $('timer').textContent=elapsed.toFixed(1)+'초';
   $('score').textContent=s.score.toLocaleString('ko-KR');
   $('combo').textContent=String(s.combo);
   const feverOn=performance.now()<s.feverUntil;
@@ -346,10 +346,11 @@ function view(){
   $('prog').style.width=(100*clamp(m.typed/Math.max(1,m.total),0,1))+'%';
   $('passenger').textContent=m.passenger.e+' '+m.passenger.n;
   $('dest').textContent='→ '+m.dest;
-  if(m.express&&!m.done){
+  const face=m.mood>70?'😊':m.mood>40?'🙂':m.mood>15?'😐':'😠';
+  if(m.express){
     const sec=Math.max(0,Math.round((m.deadline-performance.now())/1000));
-    $('express').textContent='⚡ '+sec+'s · '+s.missions+'/'+SHIFT;
-  }else $('express').textContent='미션 '+s.missions+'/'+SHIFT;
+    $('express').textContent=face+' 급행 '+sec+'초 · '+s.missions+'/'+SHIFT;
+  }else $('express').textContent=face+' '+s.missions+'/'+SHIFT;
   $('pause').disabled=!s.active;
   $('pause').textContent=s.paused?'▶':'⏸';
 }
@@ -370,60 +371,54 @@ function checkSignals(){
   for(const sg of m.signals){
     if(sg.state==='green'&&!sg.done&&p>=sg.at-0.14&&p<sg.at){
       sg.state='red';sg.redUntil=now+LEVELS[level].redMs;sg.done=true;
-      flash('🔴 빨간불! 입력을 멈추세요',LEVELS[level].redMs);
+      Arena.sound('red');
     }
     if(sg.state==='red'){
-      if(now>=sg.redUntil)sg.state='green';
+      if(now>=sg.redUntil){sg.state='green';Arena.sound('green');flash('초록불, 출발!',900);}
       else if(p>=sg.at){
         sg.state='green';
         state.violations++;
         state.combo=0;
         state.score=Math.max(0,state.score-60);
         shake=340;
-        flash('🚨 신호 위반 −60점 · 콤보 초기화',1800);
+        m.mood=Math.max(0,m.mood-30);Arena.sound('hurt');flash('신호 위반 -60점',1600);
       }
     }
   }
   document.body.classList.toggle('stop',m.signals.some(sg=>sg.state==='red'));
   const red=m.signals.find(sg=>sg.state==='red');
   if(red){
-    $('signalText').textContent='🔴 정지';
+    $('signalText').textContent='빨간불, 멈추세요';
     $('signalSub').textContent=Math.max(0,((red.redUntil-now)/1000)).toFixed(1)+'초 뒤 초록불';
   }
 }
 
 /* ── 입력 ── */
-function handleInput(ev){
+function handleInput(){
   const s=state;
   if(!s||!s.active||s.paused||!s.mission)return;
-  const field=$('typed');
-  const value=field.value.normalize('NFC');
-  const isComp=composing||!!(ev&&ev.isComposing);
-  const stable=isComp?value.slice(0,-1):value;
-  const m=s.mission,t=curSentence();
-  if(!t.startsWith(stable)){
-    if(!isComp){
-      if(!field.classList.contains('bad')){s.typos++;s.combo=Math.max(0,s.combo-0);}
-      field.classList.add('bad');
-    }
+  const m=s.mission,t=curSentence(),r=input.match(t),first=input.mark(r.state);
+  if(r.state==='bad'){
+    if(first){s.typos++;m.mood=Math.max(0,m.mood-6);Arena.miss(t[r.n]);Arena.sound('bad');}
+    if(r.n<m.offset){m.offset=r.n;renderPrompt();}
     return;
   }
-  field.classList.remove('bad');
-  if(stable.length<m.offset){m.offset=stable.length;renderPrompt();return;}
-  if(stable.length===m.offset)return;
-  const gained=stable.length-m.offset;
-  m.offset=stable.length;
-  m.typed=Math.min(m.total,m.typed+gained);
-  s.correct+=gained;
-  const feverOn=performance.now()<s.feverUntil;
-  const mult=(feverOn?2:1)*(s.combo>=8?1.5:1);
-  s.score+=Math.round(LEVELS[level].base*gained*mult);
-  checkSignals();
-  if(m.offset>=t.length){
+  if(r.k>s.keyMax){s.keys+=r.k-s.keyMax;s.keyMax=r.k;Arena.sound('key');}
+  if(r.n!==m.offset){m.offset=r.n;renderPrompt();}
+  if(r.n>s.maxOffset){
+    const gained=r.n-s.maxOffset;s.maxOffset=r.n;
+    m.typed=Math.min(m.total,m.typed+gained);
+    s.correct+=gained;
+    const feverOn=performance.now()<s.feverUntil;
+    s.score+=Math.round(LEVELS[level].base*gained*(feverOn?2:1)*(s.combo>=8?1.5:1));
+    checkSignals();
+  }
+  if(r.done){
+    Arena.sound('word');
     m.idx++;
     if(m.idx>=m.sentences.length){completeMission();}
-    else{setPrompt();flash('👍 다음 문장');}
-  }else renderPrompt();
+    else setPrompt();
+  }
   view();
 }
 function completeMission(){
@@ -432,20 +427,22 @@ function completeMission(){
   const late=m.express&&performance.now()>m.deadline;
   const base=80+30*s.combo;
   const bonus=Math.round(base*(m.express?(late?1:1.6):1)*(feverOn?2:1));
-  s.score+=bonus;
+  const tip=Math.round(m.mood*1.2)*(feverOn?2:1);
+  s.score+=bonus+tip;s.tips+=tip;if(m.mood>70)s.happy++;
   if(!late)s.combo++;
-  else{s.combo=0;flash('⌛ 급행 시간 초과 · 보너스 없음',1800);}
+  else s.combo=0;
   s.peak=Math.max(s.peak,s.combo);
   s.missions++;
   if(s.missions>=SHIFT){s.mission=nextMissionOnly();view();finish();return;}
   s.fever=Math.min(100,s.fever+(feverOn?0:34));
-  if(s.fever>=100){s.fever=0;s.feverUntil=performance.now()+9000;flash('🔥 피버 타임! 9초 점수 2배',2200);}
+  if(s.fever>=100){s.fever=0;s.feverUntil=performance.now()+9000;s.feverNew=1;Arena.sound('boost');}
   addFloat('+'+bonus,'#ffd88f');
-  shake=120;
+  setTimeout(()=>addFloat('팁 '+tip,'#9dfbc0'),220);
+  shake=120;s.vp=0;Arena.sound('horn');
   const next=makeMission(s.missions);
   s.mission=next;
   if(next.express)next.deadline=performance.now()+next.limit*1000;
-  flash('✅ '+m.dest+' 도착 · +'+bonus+(next.express?' · ⚡ 급행 손님!':''),1900);
+  flash(late?'급행 시간을 넘겨서 보너스가 줄었어요':s.feverNew?'피버! 9초 동안 점수 2배':next.express?'이번엔 급한 손님이에요':m.dest+' 도착',1900);s.feverNew=0;
   setPrompt();
 }
 function nextMissionOnly(){return makeMission(SHIFT);}
@@ -460,12 +457,12 @@ function step(now){
   const s=state;
   const dt=Math.min(0.08,(now-lastT)/1000||0);
   lastT=now;
-  const fld=$('typed');
-  if(!composing&&fld.value&&s.mission&&s.mission.offset===0){
-    const t=curSentence();
-    if(t&&!t.startsWith(fld.value.normalize('NFC')))fld.value='';
+  {
+    const m=s.mission,sp={easy:1.6,normal:2.3,hard:3.1}[level];
+    if(m.warm>0)m.warm-=dt;
+    else if(!m.signals.some(q=>q.state==='red'))m.mood=Math.max(0,m.mood-dt*100*sp/Math.max(40,m.keysAll)*.62);
+    s.vp+=(m.typed/Math.max(1,m.total)-s.vp)*Math.min(1,dt*5);
   }
-  if(s.mission.express&&!s.mission.done&&now>s.mission.deadline+12000){/* 급행 시간 초과는 미션 완료 시 반영 */}
   if(shake>0)shake=Math.max(0,shake-dt*900);
   for(const f of floaters)f.life-=dt*0.9;
   floaters=floaters.filter(f=>f.life>0);
@@ -492,17 +489,18 @@ function draw(t){
   const sh=shake>0?(Math.random()-0.5)*shake*0.03:0;
   g.translate(sh,0);
   const m=state?state.mission:null;
-  const p=m?clamp(m.typed/Math.max(1,m.total),0,1):0;
+  const p=m?clamp(state.vp,0,1):0;
+  const base=state?state.missions*3.2:0;
   const roadW=Math.min(cw*0.62,300);
   const roadX=(cw-roadW)/2;
   // 배경 건물
   g.fillStyle='#0a0d14';g.fillRect(0,0,cw,ch);
-  const scroll=p*ch*3.2;
+  const scroll=(base+p*3.2)*ch;
   for(let side=0;side<2;side++){
     for(let i=0;i<7;i++){
       const bw=roadX*0.82, bh=ch*0.2;
       const bx=side===0?roadX*0.08:roadX+roadW+roadX*0.08;
-      const y=((i*bh*1.25+scroll)%(ch+bh))-bh;
+      const y=((i*bh*1.25+scroll)%(bh*8.75))-bh;
       g.fillStyle=i%2?'#131a28':'#101725';
       g.fillRect(bx,y,bw,bh-3);
       g.fillStyle='rgba(250,194,107,.5)';
@@ -518,25 +516,45 @@ function draw(t){
   // 차선
   g.fillStyle='#3d465e';
   for(let i=0;i<7;i++){
-    const y=((i*ch*0.22+scroll*1.6)%(ch+40))-40;
+    const y=((i*ch*0.22+scroll)%(ch*1.54))-ch*.2;
     g.fillRect(cw/2-2,y,4,ch*0.1);
   }
   // 목적지 표시
   const destY=ch*0.12;
   g.fillStyle='#0f1420';g.fillRect(roadX,destY-14,roadW,28);
   g.fillStyle='#fac26b';g.font='700 12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillText('📍 '+(m?m.dest:'목적지')+(m?'  '+Math.max(0,Math.round(m.meter*(1-p)))+'m':''),cw/2,destY);
-  // 신호등
+  g.fillText((m?m.dest:'목적지')+(m?'  '+Math.max(0,Math.round(m.meter*(1-p)))+'m':''),cw/2,destY);
   const red=m&&m.signals.some(sg=>sg.state==='red');
-  const sigNear=m&&m.signals.some(sg=>!sg.done||sg.state==='red');
-  if(sigNear){
-    const sx=roadX-26, sy=ch*0.34;
-    g.fillStyle='#0d1220';g.fillRect(sx-9,sy-26,18,44);
-    g.fillStyle=red?'#ff4d6b':'#2b3346';
-    g.beginPath();g.arc(sx,sy-14,6,0,7);g.fill();
-    g.fillStyle=red?'#2b3346':'#5cf0a4';
-    g.beginPath();g.arc(sx,sy+8,6,0,7);g.fill();
-    if(red){g.fillStyle='#ff4d6b';g.globalAlpha=.18;g.beginPath();g.arc(sx,sy-14,16,0,7);g.fill();g.globalAlpha=1;}
+  const ty0=ch*0.72, span=ch*3.2;
+  // 횡단보도와 신호등
+  if(m)m.signals.forEach((sg,k)=>{
+    const y=ty0-36-(sg.at-p)*span;
+    if(y<-60||y>ch+60)return;
+    const on=sg.state==='red';
+    g.fillStyle='rgba(235,240,250,.82)';
+    for(let x=roadX+10;x<roadX+roadW-12;x+=18)g.fillRect(x,y-22,10,18);
+    g.fillRect(roadX+6,y,roadW-12,3);
+    if(on){for(let q=0;q<3;q++){const wx=roadX+((t*.045+q*roadW*.36)%(roadW+10)),st=Math.sin(t*.012+q)*2;
+      g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(wx,y-6,6,2.4,0,0,7);g.fill();
+      g.fillStyle=['#ff8fab','#8fd3ff','#c5f28a'][q];g.beginPath();g.ellipse(wx,y-13,5,6.5,0,0,7);g.fill();
+      g.fillStyle='#f3cfa9';g.beginPath();g.arc(wx+st*.3,y-20,4,0,7);g.fill();}}
+    const sx=roadX-14;
+    g.fillStyle='#0d1220';rrect(g,sx-9,y-52,18,40,5);g.fill();
+    g.fillStyle=on?'#ff4d6b':'#3a2230';g.beginPath();g.arc(sx,y-42,6,0,7);g.fill();
+    g.fillStyle=on?'#1f3a2c':'#5cf0a4';g.beginPath();g.arc(sx,y-23,6,0,7);g.fill();
+    if(on){g.fillStyle='rgba(255,77,107,.2)';g.beginPath();g.arc(sx,y-42,16,0,7);g.fill();}
+  });
+  // 다른 차
+  for(let k=0;k<5;k++){
+    const left=k%2===0,col=['#5b7fd1','#b85a78','#5fa08a','#8d6fc9','#a8b0c0'][k];
+    const y=(((k*ch*.63+scroll*(left?2.3:.75)+(left?t*.05:-t*.018))%(ch*1.9))+ch*1.9)%(ch*1.9)-ch*.35;
+    const x=roadX+roadW*(left?.17:.83);
+    g.save();g.translate(x,y);if(left)g.rotate(Math.PI);
+    g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,26,14,5,0,0,7);g.fill();
+    rrect(g,-13,-24,26,48,8);g.fillStyle=col;g.fill();
+    g.fillStyle='#111a28';rrect(g,-10,-15,20,11,3);g.fill();rrect(g,-9,9,18,8,3);g.fill();
+    g.fillStyle='#fff4c9';g.fillRect(-11,-24,5,2.5);g.fillRect(6,-24,5,2.5);g.fillStyle='#ff5c6c';g.fillRect(-11,21.5,5,2.5);g.fillRect(6,21.5,5,2.5);
+    g.restore();
   }
   // 택시
   const ty=ch*0.72, tx=cw/2;
@@ -545,6 +563,7 @@ function draw(t){
   g.translate(tx,ty+bob);
   g.textAlign='center';
   // 그림자
+  g.fillStyle='rgba(255,244,190,.10)';g.beginPath();g.moveTo(-12,-30);g.lineTo(-40,-120);g.lineTo(40,-120);g.lineTo(12,-30);g.fill();
   g.fillStyle='rgba(0,0,0,.4)';
   g.beginPath();g.ellipse(0,31,18,6,0,0,7);g.fill();
   // 차체
@@ -591,22 +610,25 @@ function finish(){
   $('pause').disabled=true;
   document.body.classList.remove('stop');
   const acc=Math.round(100*s.correct/Math.max(1,s.correct+s.typos+s.violations*2));
-  $('resultTitle').textContent=s.score+'점 운행 완료';
-  $('resultSub').textContent=(LEVELS[level].name)+' · 미션 '+s.missions+'건 · 신호 위반 '+s.violations+'회';
+  const full=s.missions>=SHIFT;
+  const grade=!full?'':s.violations===0&&s.happy>=6&&acc>=95?'S':s.violations<=1&&s.happy>=4?'A':s.happy>=2?'B':'C';
+  const old=best(),sec=Math.max(1,(performance.now()-s.started-pausedMs)/1000);
+  $('resultTitle').textContent=full?'운행 등급 '+grade:'운행을 마쳤어요';
+  $('resultSub').textContent=LEVELS[level].name+' · 팁 '+s.tips.toLocaleString('ko-KR')+' · 신호 위반 '+s.violations+'번'+(s.score>old&&s.score>0?' · 최고 점수예요':'');
   $('rScore').textContent=s.score.toLocaleString('ko-KR');
   $('rMissions').textContent=String(s.missions);
   $('rAcc').textContent=acc+'%';
   saveBest(s.score);
+  $('resultXp').innerHTML=Arena.finish({mode:'taxi',keys:s.keys,sec,acc,xp:full?({S:80,A:60,B:40,C:25}[grade]):0,ev:{rides:s.missions,safe:full&&s.violations===0?1:0}}).html;
   $('bestLine').textContent='최고 점수 · '+bestText();
   $('resultOverlay').hidden=false;
   view();
 }
 
 /* ── 버튼 ── */
+Arena.setup();
 const field=$('typed');
-field.addEventListener('compositionstart',()=>{composing=true;});
-field.addEventListener('compositionend',()=>{composing=false;queueMicrotask(()=>{if(!composing&&state&&state.active)handleInput({isComposing:false});});});
-field.addEventListener('input',handleInput);
+input=Arena.Input(field,handleInput);
 field.addEventListener('focus',()=>reportFocus(true));
 field.addEventListener('blur',()=>reportFocus(false));
 
@@ -623,7 +645,7 @@ $('pause').addEventListener('click',()=>{
     if(s.mission.deadline>pausedAt)s.mission.deadline+=performance.now()-pausedAt;
     s.paused=false;lastT=performance.now();
     raf=requestAnimationFrame(step);
-    $('hint').textContent=LEVELS[level].name+' · 신호 '+LEVELS[level].signals+'회';
+    $('hint').textContent='빨리 도착할수록 팁이 많아요';
     focusInput();
   }
   view();
@@ -634,7 +656,7 @@ $('again').addEventListener('click',()=>{
   state=null;
   $('startOverlay').hidden=false;
   $('resultOverlay').hidden=true;
-  $('typed').disabled=true;
+  $('typed').disabled=true;input.reset();
   $('prompt').className='prompt idle';
   $('prompt').textContent='운행을 시작하면 문장이 나와요.';
   $('bestLine').textContent='최고 점수 · '+bestText();
@@ -643,6 +665,7 @@ $('again').addEventListener('click',()=>{
 });
 $('startBtn').addEventListener('click',start);
 $('retryBtn').addEventListener('click',start);
+$('toMenu').addEventListener('click',()=>$('pick').click());
 
 document.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',()=>{
   pack=b.dataset.pack;
