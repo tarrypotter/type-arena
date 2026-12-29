@@ -84,3 +84,8 @@ body.game.compact .hud-stats div,body.game.compact .stats div{display:flex;align
 .pick button[aria-pressed=true]{background:var(--ink);color:var(--board);box-shadow:0 1px 0 var(--side);transform:translateY(2px)}
 @media (hover:hover) and (pointer:fine){.key:not(:disabled):hover{filter:brightness(1.03)}[data-theme=dark] .key:not(:disabled):hover{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.game .start{background:#ff6a3d;color:#1d0d06;box-shadow:0 5px 0 #b53f1b;font-weight:850}.game .start:active{transform:translateY(4px);box-shadow:0 1px 0 #b53f1b}
+.game .tomenu{background:rgba(255,255,255,.06);border-color:transparent;font-weight:750}
+.game .chips button{background:rgba(255,255,255,.07);border-color:transparent;font-weight:750}.game .chips button[aria-pressed=true]{background:#f2efe8;color:#24252a;border-color:transparent}
+.game .card .eyebrow{color:#ffb79c;font-weight:750}
+@media (min-width:560px) and (max-height:520px) and (orientation:landscape){.game .hud-stats,.game .stats{grid-template-columns:1fr 1fr!important}body.game.compact .hud-stats div,body.game.compact .stats div{white-space:nowrap;padding:3px 6px}.game .ar-pause .card{padding:14px 20px}.game .ar-pause .card h1{font-size:21px}.game .ar-pause .start,.game .ar-pause .tomenu{min-height:44px;margin-top:7px}}

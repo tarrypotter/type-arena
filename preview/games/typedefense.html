@@ -95,7 +95,7 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
 @keyframes taPulse{50%{box-shadow:0 0 0 9px rgba(126,240,170,.14)}}
 @media(max-width:430px){.prompt{font-size:19px;line-height:1.32}}
 </style>
-<link rel="stylesheet" href="../arena.css?v=1798544066">
+<link rel="stylesheet" href="../arena.css?v=1798544241">
 <script>
 (function(){
   var vv=window.visualViewport, parentH=0;
@@ -193,9 +193,9 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
   </div>
 </div>
 
-<script src="../packs.js?v=1798544066"></script>
-<script src="../texts.js?v=1798544066"></script>
-<script src="arena.js?v=1798544066"></script>
+<script src="../packs.js?v=1798544241"></script>
+<script src="../texts.js?v=1798544241"></script>
+<script src="arena.js?v=1798544241"></script>
 <script>
 (()=>{
 'use strict';
@@ -605,9 +605,10 @@ function draw(t){
     if(!w.x)w.x=clamp(w.fx,0.14,0.86)*cw;
     const isTarget=s.target===w;
     const text=w.text;
-    g.font=(w.boss?'900 20px':'800 17px')+' system-ui,-apple-system,"Noto Sans KR",sans-serif';
+    const zs=Math.max(1,Math.min(1.75,Math.min(ch/420,cw/640)));
+    g.font=(w.boss?'900 '+Math.round(20*zs):'800 '+Math.round(17*zs))+'px'+' system-ui,-apple-system,"Noto Sans KR",sans-serif';
     const tw=g.measureText(text).width;
-    const padX=w.boss?14:10, boxW=Math.min(cw-16,tw+padX*2+22), boxH=w.boss?40:32;
+    const padX=(w.boss?14:12)*zs, boxW=Math.min(cw-16,tw+padX*2+(w.tag?20:0)), boxH=(w.boss?40:32)*zs;
     const bx=clamp(w.x-boxW/2,6,cw-boxW-6);
     const by=w.y-boxH/2;
     if(by>ch||by+boxH<0)continue;

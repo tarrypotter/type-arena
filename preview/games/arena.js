@@ -182,8 +182,8 @@ const ghost={
 
 /* ── 차고: 레벨이 오르면 열리는 색 ── */
 const SKINS={
-  kart:[{id:'mint',n:'풀빛 카트',lv:1,c:'#1f9d68',a:'#9dfbc0'},{id:'tangerine',n:'귤색 카트',lv:2,c:'#e8602c',a:'#ffd9a8'},{id:'ink',n:'먹색 카트',lv:4,c:'#2f333d',a:'#ff6a3d'},{id:'cream',n:'크림 카트',lv:7,c:'#e9dfc8',a:'#c2452d'},{id:'plum',n:'자두 카트',lv:11,c:'#7a2f57',a:'#ffc4dc'},{id:'gold',n:'금빛 카트',lv:16,c:'#c8962a',a:'#fff2b8'}],
-  taxi:[{id:'yellow',n:'노란 택시',lv:1,c:'#ffce6a',a:'#c79a3f'},{id:'orange',n:'주황 택시',lv:3,c:'#ff8a4a',a:'#b9501c'},{id:'white',n:'하얀 택시',lv:5,c:'#eef0ee',a:'#9aa3a3'},{id:'black',n:'모범 택시',lv:9,c:'#343843',a:'#e6b84e'},{id:'green',n:'초록 택시',lv:13,c:'#4aa66c',a:'#256b41'}],
+  kart:[{id:'mint',n:'풀빛 카트',lv:1,c:'#1f9d68',a:'#9dfbc0'},{id:'tangerine',n:'귤색 카트',lv:2,c:'#e8602c',a:'#ffd9a8'},{id:'ink',n:'먹색 카트',lv:4,c:'#5a6173',a:'#ff6a3d'},{id:'cream',n:'크림 카트',lv:7,c:'#e9dfc8',a:'#c2452d'},{id:'plum',n:'자두 카트',lv:11,c:'#7a2f57',a:'#ffc4dc'},{id:'gold',n:'금빛 카트',lv:16,c:'#c8962a',a:'#fff2b8'}],
+  taxi:[{id:'yellow',n:'노란 택시',lv:1,c:'#ffce6a',a:'#c79a3f'},{id:'orange',n:'주황 택시',lv:3,c:'#ff8a4a',a:'#b9501c'},{id:'white',n:'하얀 택시',lv:5,c:'#eef0ee',a:'#9aa3a3'},{id:'black',n:'모범 택시',lv:9,c:'#4a4f5e',a:'#e6b84e'},{id:'green',n:'초록 택시',lv:13,c:'#4aa66c',a:'#256b41'}],
   gun:[{id:'mint',n:'풀빛 포탑',lv:1,c:'#76f5ca',a:'#2f7f6b'},{id:'coral',n:'산호 포탑',lv:4,c:'#ff9a7d',a:'#a8432c'},{id:'sky',n:'하늘 포탑',lv:8,c:'#9ad4ff',a:'#2f5f91'},{id:'lemon',n:'레몬 포탑',lv:12,c:'#ffe98a',a:'#8f7414'}]
 };
 const SKIN_KINDS=['kart','taxi','gun'];
