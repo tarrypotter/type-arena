@@ -95,6 +95,7 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
 @keyframes taPulse{50%{box-shadow:0 0 0 9px rgba(126,240,170,.14)}}
 @media(max-width:430px){.prompt{font-size:19px;line-height:1.32}}
 </style>
+<link rel="stylesheet" href="../arena.css?v=3">
 <script>
 (function(){
   var vv=window.visualViewport, parentH=0;
@@ -125,7 +126,7 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
   <div class="hud-top">
     <button class="iconbtn" id="pause" type="button" aria-label="일시정지" disabled>⏸</button>
     <div class="bar" aria-hidden="true"><i id="prog"></i></div>
-    <span class="wave" id="waveTxt">WAVE 0</span>
+    <span class="wave" id="waveTxt">웨이브 0</span>
   </div>
   <div class="stats">
     <div><b id="score">0</b><span>점수</span></div>
@@ -145,9 +146,9 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
 <footer class="dock">
   <div class="prompt idle" id="prompt">떨어지는 단어를 입력하면 격추돼요</div>
   <input id="typed" class="txt" type="text" inputmode="text" enterkeyhint="done"
-         autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="여기를 눌러 입력" aria-label="타이핑 입력칸">
+         autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="여기를 눌러서 치기" aria-label="타이핑 입력칸">
   <div class="dock-foot">
-    <span class="hint" id="hint">⏳ 감속 · 💥 폭격 · 🛡 회복</span>
+    <span class="hint" id="hint">보라 단어는 감속, 폭격, 회복 가운데 하나</span>
     <button id="pick" type="button">모드</button><button id="again" type="button">다시</button>
   </div>
 </footer>
@@ -155,7 +156,7 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
 <div class="overlay" id="startOverlay">
   <div class="card">
     <h1>디펜스</h1>
-    <p>떨어지는 단어를 쳐서 땅에 닿기 전에 막아요. 한 웨이브를 막을 때마다 강화를 하나 고릅니다.</p>
+    <p>떨어지는 단어를 쳐서 땅에 닿기 전에 막아요. 한 웨이브를 막을 때마다 강화를 하나 골라요.</p>
     <div class="group"><span>단어팩</span>
       <div class="chips" role="group" aria-label="단어팩">
         <button type="button" data-pack="daily" aria-pressed="true">일상</button>
@@ -188,12 +189,13 @@ input.txt.pulse{animation:taPulse 1s ease-in-out 3;border-color:#7ef0aa;box-shad
     </div>
     <div id="resultXp"></div>
     <button class="start" id="retryBtn" type="button">다시 막기</button>
-    <button class="tomenu" id="toMenu" type="button">다른 게임</button>
+    <button class="tomenu" id="toMenu" type="button">나가기</button>
   </div>
 </div>
 
-<script src="../packs.js"></script>
-<script src="arena.js?v=1"></script>
+<script src="../packs.js?v=3"></script>
+<script src="../texts.js?v=3"></script>
+<script src="arena.js?v=3"></script>
 <script>
 (()=>{
 'use strict';
@@ -223,13 +225,14 @@ function wordPool(){
       if(w && w.length>=2 && w.length<=12 && out.indexOf(w)<0) out.push(w);
     });
   });
-  _taWords[key]=out.length?out:['타이핑','방어','연습'];
+  if(out.length<12)['하늘','바다','구름','노을','바람','강물','달빛','새벽','여름','겨울','고양이','라면','산책','기타'].forEach(w=>{if(out.indexOf(w)<0)out.push(w);});
+  _taWords[key]=out;
   return _taWords[key];
 }
 const SPECIALS=[
-  {type:'slow',tag:'⏳',label:'감속'},
-  {type:'bomb',tag:'💥',label:'전체 폭격'},
-  {type:'shield',tag:'🛡',label:'방어선 회복'}
+  {type:'slow',tag:'느',label:'감속'},
+  {type:'bomb',tag:'폭',label:'전체 폭격'},
+  {type:'shield',tag:'회',label:'방어선 회복'}
 ];
 
 let pack='daily', level='easy';
@@ -280,7 +283,7 @@ function makeWord(opt){
   let sp=null;
   if(!boss&&state&&state.wave>1&&Math.random()<0.18)sp=SPECIALS[Math.floor(Math.random()*SPECIALS.length)];
   return {
-    text,tag:boss?'👑':(sp?sp.tag:''),special:sp?sp.type:null,
+    text,tag:boss?'왕':(sp?sp.tag:''),special:sp?sp.type:null,
     x:0,fx:0.5,y:-14,lane:0,
     hp:boss?3:1,maxHp:boss?3:1,boss,
     bob:Math.random()*6.28,hit:0
@@ -362,9 +365,9 @@ function view(){
   const left=s.words.length+s.queue.length;
   $('prog').style.width=(100*clamp(s.waveKills/Math.max(1,s.waveTotal),0,1))+'%';
   $('pause').disabled=!s.active;
-  $('pause').textContent=s.paused?'▶':'⏸';
+  Arena.pauseUI(s.active&&s.paused);
   const eff=[];
-  if(performance.now()<slowUntil)eff.push('⏳ '+Math.ceil((slowUntil-performance.now())/1000)+'초');
+  if(performance.now()<slowUntil)eff.push('감속 '+Math.ceil((slowUntil-performance.now())/1000)+'초');
   [['slow','감속'],['gold','점수'],['chain','연쇄'],['guard','방패']].forEach(u=>{if(s.up[u[0]])eff.push(u[1]+' '+s.up[u[0]]);});
   $('effects').innerHTML=eff.map(e=>'<span>'+e+'</span>').join('');
 }
@@ -384,7 +387,7 @@ function renderPrompt(){
   }
   const w=s.target,t=w.text,n=s.n||0;
   $('prompt').className='prompt';
-  $('prompt').innerHTML='<span class="tag">'+(w.tag||'')+'</span>'
+  $('prompt').innerHTML=''
     +'<span class="done">'+esc(t.slice(0,n))+'</span>'
     +(n<t.length?'<span class="next">'+esc(t[n])+'</span>':'')
     +'<span class="rest">'+esc(t.slice(n+1))+'</span>';
@@ -410,7 +413,7 @@ function handleInput(){
     const st=any&&any.m.typed?any.m.state:'ok';
     if(any&&any.m.typed&&st==='bad'&&any.m.typed<=2&&!input.composing&&!any.m.k){input.reset();s.target=null;s.keyMax=0;renderPrompt();return;}
     const first=input.mark(st);
-    if(first){s.typos++;s.combo=0;Arena.sound('bad');if(s.target&&any.w)Arena.miss(any.w.text[any.m.n]);}
+    if(first){s.typos++;s.combo=0;Arena.sound('bad');if(s.target&&any.w)Arena.miss(any.w.text[any.m.n],Arena.keys(any.w.text)[any.m.k]);}
     if(st==='bad'||!any||!any.m.typed){s.target=null;s.n=0;s.keyMax=0;}
     renderPrompt();return;
   }
@@ -593,8 +596,8 @@ function draw(t){
   g.beginPath();g.moveTo(0,baseY);g.lineTo(cw,baseY);g.stroke();
   // 포탑
   if(s&&s.target)aim+=(Math.atan2(s.target.x-cw/2,baseY-s.target.y)-aim)*.25;
-  g.save();g.translate(cw/2,baseY+4);g.save();g.rotate(aim);g.fillStyle='#9fe8d0';g.fillRect(-3.5,-27,7,22);g.fillStyle='#eafff8';g.fillRect(-4.5,-30,9,5);g.restore();
-  g.fillStyle='#2f7f6b';g.beginPath();g.arc(0,2,14,Math.PI,0);g.fill();g.fillStyle='#76f5ca';g.beginPath();g.arc(0,-3,4.5,0,7);g.fill();g.restore();
+  g.save();g.translate(cw/2,baseY+4);g.save();g.rotate(aim);g.fillStyle=Arena.skin('gun').c;g.fillRect(-3.5,-27,7,22);g.fillStyle='#eafff8';g.fillRect(-4.5,-30,9,5);g.restore();
+  g.fillStyle=Arena.skin('gun').a;g.beginPath();g.arc(0,2,14,Math.PI,0);g.fill();g.fillStyle=Arena.skin('gun').c;g.beginPath();g.arc(0,-3,4.5,0,7);g.fill();g.restore();
   for(const q of shots){g.strokeStyle=q.b?'rgba(255,203,102,'+(q.l*6)+')':'rgba(150,255,220,'+(q.l*6)+')';g.lineWidth=2+q.l*22;g.beginPath();g.moveTo(cw/2+Math.sin(aim)*28,baseY-24);g.lineTo(q.x,q.y);g.stroke();}
   // 단어
   const slow=performance.now()<slowUntil;
@@ -602,9 +605,10 @@ function draw(t){
     if(!w.x)w.x=clamp(w.fx,0.14,0.86)*cw;
     const isTarget=s.target===w;
     const text=w.text;
-    g.font=(w.boss?'900 20px':'800 17px')+' system-ui,-apple-system,"Noto Sans KR",sans-serif';
+    const zs=Math.max(1,Math.min(1.75,Math.min(ch/420,cw/640)));
+    g.font=(w.boss?'900 '+Math.round(20*zs):'800 '+Math.round(17*zs))+'px'+' system-ui,-apple-system,"Noto Sans KR",sans-serif';
     const tw=g.measureText(text).width;
-    const padX=w.boss?14:10, boxW=Math.min(cw-16,tw+padX*2+22), boxH=w.boss?40:32;
+    const padX=(w.boss?14:12)*zs, boxW=Math.min(cw-16,tw+padX*2+(w.tag?20:0)), boxH=(w.boss?40:32)*zs;
     const bx=clamp(w.x-boxW/2,6,cw-boxW-6);
     const by=w.y-boxH/2;
     if(by>ch||by+boxH<0)continue;
@@ -620,10 +624,10 @@ function draw(t){
     g.stroke();
     g.fillStyle=w.boss?'#ffe2a8':(isTarget?'#eafff8':'#dbe7fb');
     g.textAlign='left';g.textBaseline='middle';
-    {const tx=bx+padX+(w.tag?16:0),ty=by+boxH/2+1;
+    {const tx=bx+padX+(w.tag?17:0),ty=by+boxH/2+1;
       if(isTarget&&s.n){const d=text.slice(0,s.n);g.fillStyle='#7ef0aa';g.fillText(d,tx,ty);const dw=g.measureText(d).width;g.fillStyle='#fff';g.fillText(text.slice(s.n),tx+dw,ty);}
       else g.fillText(text,tx,ty);}
-    if(w.tag){g.font='13px system-ui,sans-serif';g.fillText(w.tag,bx+5,by+boxH/2+1);}
+    if(w.tag){const tc=w.boss?'#ffcb66':w.special==='bomb'?'#ff9d5c':w.special==='slow'?'#8fc7ff':'#8ff0b6';g.fillStyle=tc;g.beginPath();g.arc(bx+14,by+boxH/2,8,0,7);g.fill();g.fillStyle='#17122a';g.font='900 10px system-ui,sans-serif';g.textAlign='center';g.fillText(w.tag,bx+14,by+boxH/2+.5);}
     if(w.boss){
       for(let i=0;i<w.maxHp;i++){
         g.fillStyle=i<w.hp?'#ffcb66':'#5b4a28';
@@ -669,7 +673,7 @@ function finish(){
   $('rKills').textContent=String(s.kills);
   saveBest(s.score);
   $('resultXp').innerHTML=Arena.finish({mode:'defense',keys:s.keys,sec,acc,xp:s.wave*8,ev:{wave:s.wave,kills:s.kills}}).html;
-  $('bestLine').textContent='최고 점수 · '+bestText();
+  $('bestLine').textContent=(best()?'최고 점수 · ':'')+bestText();
   $('resultOverlay').hidden=false;
   view();
 }
@@ -687,11 +691,12 @@ $('pause').addEventListener('click',()=>{
     {const d=performance.now()-pausedAt;if(slowUntil>pausedAt)slowUntil+=d;if(s.pickEnd)s.pickEnd+=d;if(s.waveEnd)s.waveEnd+=d;s.spawnAt+=d;}
     s.paused=false;lastT=performance.now();
     raf=requestAnimationFrame(step);
-    $('hint').textContent='⏳ 감속 · 💥 폭격 · 🛡 회복';
+    $('hint').textContent='보라 단어는 감속, 폭격, 회복 가운데 하나';
     focusInput();
   }
   view();
 });
+window.__arRestart=start;
 $('again').addEventListener('click',()=>{
   cancelAnimationFrame(raf);
   if(state&&state.active)finish();
@@ -701,7 +706,7 @@ $('again').addEventListener('click',()=>{
   $('typed').disabled=true;input.reset();$('upg').hidden=true;
   $('prompt').className='prompt idle';
   $('prompt').textContent='떨어지는 단어를 입력하면 격추돼요';
-  $('bestLine').textContent='최고 점수 · '+bestText();
+  $('bestLine').textContent=(best()?'최고 점수 · ':'')+bestText();
   particles=[];
   draw(performance.now());
 });
@@ -716,7 +721,7 @@ document.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{
   level=b.dataset.level;
   document.querySelectorAll('[data-level]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.level===level)));
-  $('bestLine').textContent='최고 점수 · '+bestText();
+  $('bestLine').textContent=(best()?'최고 점수 · ':'')+bestText();
 }));
 
 document.addEventListener('visibilitychange',()=>{
@@ -726,7 +731,7 @@ window.addEventListener('pagehide',()=>cancelAnimationFrame(raf));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 draw(performance.now());
-$('bestLine').textContent='최고 점수 · '+bestText();
+$('bestLine').textContent=(best()?'최고 점수 · ':'')+bestText();
 })();
 </script>
 <script>

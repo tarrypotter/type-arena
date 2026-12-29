@@ -1,11 +1,12 @@
 /* TYPE ARENA — three typing games, shared packs and their records */
-const VERSION = 'typearena-v2.0.1';
-const SHELL = ['./', './index.html', './packs.js', './games/arena.js?v=1', './manifest.json',
+const VERSION = 'typearena-v3.0.0';
+const SHELL = ['./', './index.html', './arena.css?v=3', './hub.css?v=3', './hub.js?v=3', './packs.js?v=3', './texts.js?v=3', './manifest.json',
+  './games/arena.js?v=3', './games/practice.html', './games/practice.css?v=3', './games/practice.js?v=3',
   './games/typerace.html', './games/typetaxi.html', './games/typedefense.html',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
+  './icon-192.png?v=3', './icon-512.png?v=3', './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3'];
 
 function put(req, res) {
-  if (!res || !res.ok) return;
+  if (!res || !(res.ok || res.type === 'opaque')) return;
   try {
     const copy = res.clone();
     caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
@@ -25,6 +26,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
+  /* 글꼴도 한 번 받으면 인터넷 없이 쓴다 */
+  if (url.host === 'cdn.jsdelivr.net') {
+    e.respondWith(caches.match(req).then((c) => c || fetch(req).then((res) => { put(req, res); return res; })));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   const scope = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;
@@ -33,7 +39,7 @@ self.addEventListener('fetch', (e) => {
       /* 셸(index)만 셸 자리에 캐시한다 — 게임 페이지가 셸을 덮어쓰지 않게 */
       if (/\/$|\/index\.html$/.test(url.pathname)) put(new Request('./index.html'), res);
       return res;
-    }).catch(async () => (await caches.match(req)) || (await caches.match('./index.html')) || (await caches.match('./')) || Response.error()));
+    }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match('./index.html')) || (await caches.match('./')) || Response.error()));
     return;
   }
   e.respondWith((async () => {
