@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1c1f">
+<title>연습 · TYPE ARENA</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=1798544066">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="../arena.css?v=1798544066">
+<link rel="stylesheet" href="./practice.css?v=1798544066">
+<script>(function(){try{var t=localStorage.getItem('typearena.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&!matchMedia('(prefers-color-scheme:light)').matches)?'dark':'light'}catch(e){}})()</script>
+</head>
+<body>
+<header>
+  <button type="button" class="ib" id="back" aria-label="나가기"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="name"></h1>
+  <div class="st" id="st"></div>
+  <button type="button" class="ib" id="redo" aria-label="처음부터"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M4 4v4.500h4.500"/></svg></button>
+</header>
+<div class="bar"><i id="bar"></i></div>
+<main id="paper" aria-live="off"></main>
+<footer id="dock">
+  <input id="typed" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="여기를 눌러서 치기" aria-label="글자 치는 칸">
+  <div class="kbd" id="kbd" aria-hidden="true"></div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="../packs.js?v=1798544066"></script>
+<script src="../texts.js?v=1798544066"></script>
+<script src="./arena.js?v=1798544066"></script>
+<script src="./practice.js?v=1798544066"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>TYPE ARENA · 타자 게임과 연습</title>
+<meta name="description" content="레이스, 택시, 디펜스, 기억 네 가지 타자 게임과 타자 측정, 자리 연습, 필사.">
+<meta name="theme-color" content="#1b1c1f">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TYPE ARENA">
+<meta name="application-name" content="TYPE ARENA">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1798544066">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=1798544066">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1798544066">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="./arena.css?v=1798544066">
+<link rel="stylesheet" href="./hub.css?v=1798544066">
+<script>(function(){try{var t=localStorage.getItem('typearena.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&!matchMedia('(prefers-color-scheme:light)').matches)?'dark':'light'}catch(e){}})()</script>
+</head>
+<body class="hub">
+<nav class="nav" aria-label="메뉴">
+  <div class="logo" aria-hidden="true"><i>ㅌ</i><span>TYPE<br>ARENA</span></div>
+  <button type="button" data-tab="play" aria-current="page"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7.500h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14.500h8"/></svg>놀기</button>
+  <button type="button" data-tab="train"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20l4.500-1L19 8.500 15.500 5 5 15.500zM13 7.500l3.500 3.500M13 20h7"/></svg>연습</button>
+  <button type="button" data-tab="me"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>기록</button>
+</nav>
+<div class="wrap">
+  <header class="top"><h1 id="title">TYPE ARENA</h1><button type="button" class="gear" data-a="set" aria-label="설정"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></header>
+  <main id="main"></main>
+</div>
+<div class="sheet" id="sheet" hidden><div class="scrim" data-a="close"></div><div class="panel" role="dialog" aria-modal="true" id="panel" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./packs.js?v=1798544066"></script>
+<script src="./texts.js?v=1798544066"></script>
+<script src="./games/arena.js?v=1798544066"></script>
+<script src="./hub.js?v=1798544066"></script>
+</body>
+</html>

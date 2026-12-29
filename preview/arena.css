@@ -1,0 +1,86 @@
+/* TYPE ARENA 공용: 색과 글자, 게임 화면 덧입히기 */
+:root{--board:#e9e5dc;--cap:#fbf9f4;--cap2:#d9d3c6;--side:#b9b1a1;--ink:#24252a;--ink2:#5c5b58;--mute:#6f6c66;--hot:#e4502a;--hot-d:#b23a19;--hot-ink:#fff;--line:#cfc8ba;--ok:#2c7a57;--bad:#c5303a;--soft:#f3efe6;
+  --font:"SUIT Variable","SUIT",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--board:#1b1c1f;--cap:#2c2e33;--cap2:#3a3d44;--side:#101113;--ink:#f2efe8;--ink2:#c3c0b8;--mute:#a19e97;--hot:#ff6a3d;--hot-d:#b53f1b;--hot-ink:#1d0d06;--line:#3b3d43;--ok:#7fd3a7;--bad:#ff8d8d;--soft:#24262a;color-scheme:dark}
+body.game{font-family:var(--font);--ink:#eef5ff;--line:#2b3c55}
+body.game button,body.game input{font-family:inherit}
+.game .iconbtn{width:40px;height:40px;border-radius:11px;color:#dbe7fb}
+.iconbtn svg,.ico svg,svg.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.game .iconbtn:disabled{opacity:.4}
+.game .hud{padding-left:max(11px,env(safe-area-inset-left));padding-right:max(11px,env(safe-area-inset-right))}
+.game .hud-top{height:40px;gap:8px}
+.game .hud-top .timer,.game .hud-top .wave{font-size:15px;color:#dbe7fb;min-width:58px}
+.game .hud-stats b,.game .stats b{font-size:17px}.game .hud-stats span,.game .stats span{font-size:12px;color:#a9bad3}
+.game .stats .hearts{font-size:14px;letter-spacing:-1px}
+.game .nitro .bar{height:10px}.game .nitro button{height:40px;padding:0 16px;font-size:14px;border-radius:11px}
+.game .mission{font-size:13.5px}.game .mission b,.game .mission .ex{font-size:13.5px}
+.game .effects{height:auto;min-height:20px}.game .effects span{font-size:12px}
+.game .flash{font-size:14px;padding:8px 15px}
+.game .prompt{font-size:20px;line-height:1.4;min-height:54px;max-height:92px;padding:9px 13px}
+.game .prompt.idle{font-size:16px}.game .prompt .after{color:#7f92b0}
+.game input.txt{height:54px;min-height:54px;font-size:18px}
+.game .dock{padding-left:max(11px,env(safe-area-inset-left));padding-right:max(11px,env(safe-area-inset-right))}
+.game .dock-foot{height:40px;gap:8px;margin-top:7px}
+.game .dock-foot .hint{font-size:13px;color:#a9bad3}
+.game .dock-foot button{height:40px;padding:0 15px;border-radius:11px;font-size:13.5px;color:#dbe7fb}
+.game .overlay{padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));align-items:safe center}
+.game .card{width:min(100%,460px);padding:22px 20px;border-radius:22px}
+.game .card h1{font-size:27px;letter-spacing:-.03em;margin:0 0 6px;line-height:1.25;word-break:keep-all}
+.game .card p{font-size:14.5px;color:#b9c8de;line-height:1.55;word-break:keep-all}
+.game .card .eyebrow{font-size:13px;letter-spacing:0;color:#9dfbc0;margin-bottom:3px}
+.game .group{margin-bottom:14px}.game .group>span{font-size:13px;letter-spacing:0;color:#a9bad3;margin-bottom:7px}
+.game .chips{flex-wrap:wrap;gap:7px}.game .chips button{flex:1 1 84px;min-height:44px;font-size:14px;border-radius:11px;color:#dbe7fb;padding:0 8px}
+.game .chips button[aria-pressed=true]{color:#04211a}
+.game .start{min-height:54px;font-size:17px;border-radius:14px}
+.game .tomenu{min-height:48px;font-size:15px;color:#dbe7fb;border-radius:14px;margin-top:9px}
+.game .best{font-size:13.5px;color:#a9bad3}
+.game .result-row b{font-size:21px}.game .result-row span{font-size:12.5px;color:#a9bad3}.game .result-row div{padding:11px 4px}
+.game .ar-xp{margin:0 0 14px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.game .ar-row{font-size:14.5px}.game .card .ar-xp p{font-size:13.5px;margin:7px 0 0}
+.ar-xp{padding:14px 16px;border-radius:14px;background:var(--soft);text-align:left}
+.ar-row{display:flex;justify-content:space-between;align-items:center;font-size:15px}.ar-row em{font-style:normal;font-weight:800;color:var(--hot)}.game .ar-row em{color:#9dfbc0}
+.ar-bar{height:8px;border-radius:9px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:9px}.ar-bar i{display:block;height:100%;border-radius:9px;background:var(--hot)}.game .ar-bar i{background:#9dfbc0}
+.ar-xp p{margin:8px 0 0;font-size:14px}.ar-xp p.ar-up{color:var(--hot);font-weight:800}.game .card .ar-xp p.ar-up{color:#ffcb66}
+.game input.txt.near{border-color:#ffcb66}
+.game .ar-pause{z-index:45;background:rgba(5,10,20,.78)}.ar-pause .card{max-width:340px;text-align:center}
+.game .upg p{font-size:15px}.game .upg button{min-height:54px;width:min(100%,430px)}.game .upg button b{font-size:19px;min-width:60px}.game .upg button span{font-size:14px}.game .upg i{max-width:430px}
+.game .signal b{font-size:20px}.game .signal small{font-size:14px}
+/* 키보드가 올라와 낮아졌을 때 */
+body.game.compact .hud-top{height:32px}body.game.compact .iconbtn{width:34px;height:32px}
+body.game.compact .hud-stats b,body.game.compact .stats b{font-size:14px}body.game.compact .hud-stats span,body.game.compact .stats span{display:none}
+body.game.compact .hud-stats div::after,body.game.compact .stats div::after{content:none}
+body.game.compact .nitro button{height:30px;font-size:13px}
+body.game.compact .prompt{font-size:18px;min-height:36px;max-height:58px;padding:4px 11px;line-height:1.32}
+body.game.compact input.txt{height:42px;min-height:42px;font-size:17px;margin-top:4px}
+body.game.compact .dock-foot{display:none}
+body.game.compact .dock{padding-bottom:5px}
+/* 넓고 높은 화면 */
+@media (min-width:760px) and (min-height:521px){
+  .game .hud{padding:12px max(20px,calc((100vw - 1080px)/2)) 10px}
+  .game .dock{padding:14px max(20px,calc((100vw - 900px)/2)) calc(14px + env(safe-area-inset-bottom))}
+  .game .prompt{font-size:27px;min-height:70px;padding:15px 20px;border-radius:15px;max-height:130px}
+  .game input.txt{height:64px;font-size:23px;padding:0 20px;border-radius:15px;margin-top:9px}
+  .game .hud-stats b,.game .stats b{font-size:22px}.game .hud-stats div,.game .stats div{padding:7px}
+  .game .hud-stats span,.game .stats span{font-size:13px}
+  .game .mission{font-size:16px}.game .mission b,.game .mission .ex{font-size:16px}
+}
+/* 가로로 든 휴대폰: 무대는 왼쪽, 글은 오른쪽 */
+@media (min-width:560px) and (max-height:520px) and (orientation:landscape){
+  body.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,46%);grid-template-rows:auto minmax(0,1fr)}
+  .game .stage{grid-row:1/3;grid-column:1}.game .hud{grid-column:2;grid-row:1;border-bottom:0;border-left:1px solid var(--line)}
+  .game .dock{grid-column:2;grid-row:2;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+  body.game .prompt,body.game.compact .prompt{max-height:none;flex:0 1 auto}
+}
+.game .mission{height:auto;min-height:24px}
+body.game.compact .hud-stats span,body.game.compact .stats span{display:inline;font-size:11.5px}
+body.game.compact .hud-stats div,body.game.compact .stats div{display:flex;align-items:baseline;justify-content:center;gap:5px;flex-direction:row-reverse;overflow:hidden}
+/* ── 자판 모양 공용 ── */
+.key{position:relative;display:block;border:0;border-radius:16px;background:var(--cap);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 5px 0 var(--side);transition:transform .07s,box-shadow .07s;-webkit-tap-highlight-color:transparent;padding:14px 16px;width:100%}
+.key:active,.key.dn{transform:translateY(4px);box-shadow:0 1px 0 var(--side)}
+.key.hot{background:var(--hot);color:var(--hot-ink);box-shadow:0 5px 0 var(--hot-d)}.key.hot:active{box-shadow:0 1px 0 var(--hot-d)}
+.key:disabled{opacity:.5;cursor:default}
+.key:focus-visible,.pick button:focus-visible,.nav button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.pick{display:flex;flex-wrap:wrap;gap:8px 7px}.pick button{flex:1 1 auto;min-height:46px;padding:0 13px;border:0;border-radius:11px;background:var(--cap2);color:var(--ink);font:700 15px/1.2 var(--font);cursor:pointer;box-shadow:0 3px 0 var(--side)}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--board);box-shadow:0 1px 0 var(--side);transform:translateY(2px)}
+@media (hover:hover) and (pointer:fine){.key:not(:disabled):hover{filter:brightness(1.03)}[data-theme=dark] .key:not(:disabled):hover{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
