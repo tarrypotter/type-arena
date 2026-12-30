@@ -1,5 +1,5 @@
 /* TYPE ARENA — three typing games, shared packs and their records */
-const VERSION = 'typearena-v3.0.0';
+const VERSION = 'typearena-v3.1.0';
 const SHELL = ['./', './index.html', './arena.css?v=3', './hub.css?v=3', './hub.js?v=3', './packs.js?v=3', './texts.js?v=3', './manifest.json',
   './games/arena.js?v=3', './games/practice.html', './games/practice.css?v=3', './games/practice.js?v=3',
   './games/typerace.html', './games/typetaxi.html', './games/typedefense.html',
@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => {
   }));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('typearena-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
